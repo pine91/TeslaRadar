@@ -1,0 +1,34 @@
+services:
+  api:
+    build: .
+    environment:
+      DATABASE_URL: postgresql://radar:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}@db/radar
+      RADAR_TOKEN_HASHES: ${RADAR_TOKEN_HASHES:-}
+      SEC_USER_AGENT: ${SEC_USER_AGENT:-}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      OPENAI_MODEL: ${OPENAI_MODEL:-gpt-4.1-mini}
+    ports:
+      - "${BIND_HOST:-127.0.0.1}:${APP_PORT:-3000}:3000"
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "from urllib.request import urlopen; urlopen('http://127.0.0.1:3000/health', timeout=2)"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: radar
+      POSTGRES_DB: radar
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}
+    volumes:
+      - radar-db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U radar -d radar"]
+      interval: 3s
+      timeout: 3s
+      retries: 15
+volumes:
+  radar-db:

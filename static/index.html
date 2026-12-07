@@ -40,6 +40,19 @@
         <dl id="metrics"></dl><p id="filing-link"></p>
       </article>
     </section>
+    <section class="panel research" aria-labelledby="research-title">
+      <h2 id="research-title">공시·정책 원문 검색</h2>
+      <form id="research-form">
+        <label for="research-question">리서치 질문</label>
+        <input id="research-question" required minlength="3" maxlength="500" placeholder="예: Tesla의 최근 마진과 현금흐름은?">
+        <label for="research-token">액세스 토큰</label>
+        <input id="research-token" type="password" required autocomplete="off">
+        <label class="checkbox"><input id="research-live" type="checkbox"> 라이브 시세·뉴스·회계 지표도 포함</label>
+        <button type="submit">근거 검색</button>
+      </form>
+      <p id="research-status" role="status"></p>
+      <ol id="research-results"></ol>
+    </section>
   </main>
 </body>
 </html>

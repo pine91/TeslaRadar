@@ -85,7 +85,7 @@ function render(result) {
   if (status === "unavailable") messages.push("자료를 확인할 수 없습니다.");
   for (const [name, reason] of Object.entries(failures)) messages.push(name + " · " + reason);
   byId("status").textContent = messages.join("  /  ");
-  byId("engine").textContent = engine === "openai" ? "OpenAI" : "규칙 기반";
+  byId("engine").textContent = ({openai: "OpenAI", local: "로컬 모델", rules: "규칙 기반"})[engine];
 
   currentQuote = market;
   byId("quote").textContent = market ? dollars.format(market.close) : "—";
@@ -160,3 +160,49 @@ async function load(mode) {
 for (const button of buttons) button.addEventListener("click", () => load(button.dataset.mode));
 window.addEventListener("resize", drawChart);
 load("demo");
+
+byId("research-form").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const status = byId("research-status");
+  const results = byId("research-results");
+  const button = event.submitter;
+  button.disabled = true;
+  status.textContent = "문단을 검색하고 있습니다.";
+  results.replaceChildren();
+  try {
+    const response = await fetch("/api/v1/research", {
+      method: "POST",
+      headers: {"Content-Type": "application/json", "Authorization": "Bearer " + byId("research-token").value},
+      body: JSON.stringify({question: byId("research-question").value, include_live: byId("research-live").checked}),
+    });
+    if (!response.ok) {
+      status.textContent = ({
+        401: "액세스 토큰을 확인해 주세요.",
+        422: "질문은 3~500자로 입력해 주세요.",
+        503: "원문 검색에는 PostgreSQL 설정이 필요합니다.",
+      })[response.status] || "검색을 완료하지 못했습니다.";
+      return;
+    }
+    const data = await response.json();
+    const engine = ({openai: "OpenAI", local: "로컬 모델", extractive: "원문 발췌"})[data.engine];
+    status.textContent = data.status === "no_evidence" ? "질문과 일치하는 원문을 찾지 못했습니다." :
+      [engine, data.telemetry.retrieval_ms + "ms 검색", ...Object.values(data.failures)].join(" · ");
+    for (const item of data.report) {
+      const row = node("li", item.text);
+      for (const key of item.citations) {
+        const evidence = data.evidence[key];
+        const title = [evidence.title, evidence.section, evidence.passage && "문단 " + evidence.passage]
+          .filter(Boolean).join(" · ");
+        const detail = node("small");
+        detail.append(sourceLink(title, evidence.url));
+        if (evidence.excerpt && data.engine !== "extractive") detail.append(node("span", " · " + evidence.excerpt));
+        row.append(detail);
+      }
+      results.append(row);
+    }
+  } catch {
+    status.textContent = "서버에 연결하지 못했습니다.";
+  } finally {
+    button.disabled = false;
+  }
+});

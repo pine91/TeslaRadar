@@ -38,3 +38,13 @@ dd{font-size:22px;margin:0;font-weight:700}
 dd small{font-size:11px;font-weight:400}
 @media(max-width:760px){.grid{grid-template-columns:1fr}.intro{align-items:flex-start;flex-direction:column}.heading{flex-wrap:wrap}dl{grid-template-columns:1fr 1fr}}
 .grid[hidden]{display:none}
+.research{margin-top:16px}
+.research form{margin-top:12px;display:grid;grid-template-columns:1fr 1fr;gap:8px 14px}
+.research label{color:var(--muted)}
+.research label[for=research-token]{grid-column:2;grid-row:1}
+.research input:not([type=checkbox]){min-width:0;color:var(--text);background:var(--bg);border:1px solid var(--line);padding:10px;border-radius:6px;font:inherit}
+.research input:focus-visible{outline:2px solid var(--green)}
+.research button{justify-self:end;background:var(--green);color:#142312;font-weight:700}
+.research button:disabled{opacity:.65}
+#research-status{color:var(--muted);margin-top:10px}
+@media(max-width:590px){.research form{grid-template-columns:1fr}.research label[for=research-token]{grid-column:auto;grid-row:auto}.research button{justify-self:start}}

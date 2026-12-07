@@ -5,6 +5,8 @@ import math
 import os
 from datetime import UTC, datetime
 from urllib.parse import urlparse
+from urllib.error import HTTPError, URLError
+from time import sleep
 from urllib.request import Request, urlopen
 from xml.etree import ElementTree
 
@@ -25,13 +27,22 @@ METRICS = {
 HOUR = 3600
 
 
-def request(url, data=None, headers=None):
+def request(url, data=None, headers=None, retries=0, timeout=8):
     req = Request(url, data=data, headers=headers or {"User-Agent": "TeslaRadar/1.0"})
-    with urlopen(req, timeout=8) as response:
-        body = response.read(20_000_001)
-    if len(body) > 20_000_000:
-        raise ValueError("Response too large")
-    return body
+    for attempt in range(retries + 1):
+        try:
+            with urlopen(req, timeout=timeout) as response:
+                body = response.read(20_000_001)
+            if len(body) > 20_000_000:
+                raise ValueError("Response too large")
+            return body
+        except HTTPError as error:
+            if attempt == retries or error.code not in {502, 503, 504}:
+                raise
+        except (URLError, TimeoutError):
+            if attempt == retries:
+                raise
+        sleep(.25 * (attempt + 1))
 
 
 def iso(timestamp):
@@ -57,7 +68,7 @@ def market_window(points):
 
 
 def market():
-    chart = json.loads(request(MARKET_URL))["chart"]["result"][0]
+    chart = json.loads(request(MARKET_URL, retries=1))["chart"]["result"][0]
     closes = chart["indicators"]["quote"][0]["close"]
     periods = [period for day in chart["meta"]["tradingPeriods"] for period in day]
     return market_window(
@@ -70,7 +81,7 @@ def market():
 
 def feeds(name):
     category, url = FEEDS[name]
-    root = ElementTree.fromstring(request(url))
+    root = ElementTree.fromstring(request(url, retries=1))
     entries = root.findall(".//item") or root.findall(".//{*}entry")
     results = []
     for entry in entries:
@@ -133,8 +144,8 @@ def accounting():
     if not user_agent:
         raise ValueError("SEC_USER_AGENT에 연락 가능한 이메일을 설정하세요")
     headers = {"User-Agent": user_agent}
-    submissions = json.loads(request(f"{SEC_ROOT}/submissions/CIK0001318605.json", headers=headers))
-    facts = json.loads(request(f"{SEC_ROOT}/api/xbrl/companyfacts/CIK0001318605.json", headers=headers))
+    submissions = json.loads(request(f"{SEC_ROOT}/submissions/CIK0001318605.json", headers=headers, retries=1))
+    facts = json.loads(request(f"{SEC_ROOT}/api/xbrl/companyfacts/CIK0001318605.json", headers=headers, retries=1))
     return extract_accounting(submissions, facts)
 
 

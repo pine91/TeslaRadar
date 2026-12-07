@@ -1,0 +1,30 @@
+services:
+  api:
+    environment:
+      MODEL_BACKEND: local
+      LOCAL_MODEL_URL: http://model:11434/v1/chat/completions
+      LOCAL_MODEL: ${LOCAL_MODEL:-qwen2.5:3b}
+      OPENAI_API_KEY: ""
+    networks: [private, edge]
+  db:
+    networks: [private]
+  model:
+    image: ollama/ollama:0.6.8
+    volumes:
+      - radar-models:/root/.ollama
+    networks: [private, model-download]
+  model-init:
+    image: ollama/ollama:0.6.8
+    profiles: [setup]
+    environment:
+      OLLAMA_HOST: http://model:11434
+    command: ["pull", "${LOCAL_MODEL:-qwen2.5:3b}"]
+    depends_on: [model]
+    networks: [private]
+networks:
+  private:
+    internal: true
+  edge: {}
+  model-download: {}
+volumes:
+  radar-models:

@@ -1,0 +1,6 @@
+[
+  {"question": "Tesla의 gross margin과 operating margin은 어떻게 설명되나요?", "source_contains": "sec.gov/Archives", "terms": ["margin", "gross profit"]},
+  {"question": "Tesla의 현금흐름과 liquidity에 관해 공시에서 무엇을 설명하나요?", "source_contains": "sec.gov/Archives", "terms": ["cash", "liquidity"]},
+  {"question": "Federal Reserve policy interest rate FOMC", "source_contains": "federalreserve.gov", "terms": ["rate", "monetary policy"]},
+  {"question": "ECB monetary policy inflation rates", "source_contains": "ecb.europa.eu", "terms": ["inflation", "monetary policy", "interest rates"]}
+]
