@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TeslaRadar · TSLA 리서치</title>
+  <link rel="stylesheet" href="/style.css">
+  <script defer src="/app.js"></script>
+</head>
+<body>
+  <header>
+    <a class="brand" href="/">Tesla<span>Radar</span></a>
+    <span class="market-tag">NASDAQ / TSLA</span>
+  </header>
+  <main>
+    <section class="intro">
+      <div><h1>TSLA 리서치</h1><p>가격 흐름과 세계 경제, 통화정책, Tesla 공시를 한곳에서 확인하세요.</p></div>
+      <div class="controls" aria-label="데이터 모드">
+        <button type="button" data-mode="demo" aria-pressed="true">샘플 데이터</button>
+        <button type="button" data-mode="live" aria-pressed="false">라이브 조회</button>
+      </div>
+    </section>
+    <p id="status" role="status"></p>
+    <section class="grid">
+      <article class="panel price">
+        <div class="heading"><h2>6시간 가격</h2><span id="quote-time"></span></div>
+        <div class="quote"><strong id="quote">—</strong><span id="change"></span></div>
+        <canvas id="chart" role="img" aria-label="TSLA 6시간 가격 차트"></canvas>
+        <p id="window"></p>
+        <details id="observations"><summary>가격 관측치</summary><ul id="prices"></ul></details>
+      </article>
+      <article class="panel analysis">
+        <div class="heading"><h2>리서치 브리핑</h2><span id="engine"></span></div>
+        <ol id="insights"></ol>
+      </article>
+      <article class="panel"><h2>세계 경제 이슈</h2><ul id="economy" class="sources"></ul></article>
+      <article class="panel"><h2>세계 경제정책</h2><ul id="policy" class="sources"></ul></article>
+      <article class="panel filing">
+        <div class="heading"><h2>Tesla 회계 공시</h2><span id="filing-date"></span></div>
+        <dl id="metrics"></dl><p id="filing-link"></p>
+      </article>
+    </section>
+  </main>
+</body>
+</html>
